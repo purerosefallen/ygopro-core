@@ -6,12 +6,16 @@
  */
 
 #include "scriptlib.h"
+#include "interpreter.h"
 #include "duel.h"
 #include "field.h"
 #include "card.h"
 #include "effect.h"
 #include "group.h"
 #include "ocgapi.h"
+#include <algorithm>
+#include <lauxlib.h>
+#include <lua.h>
 
 int32_t scriptlib::duel_get_master_rule(lua_State * L) {
 	duel* pduel = interpreter::get_duel_info(L);
@@ -1993,9 +1997,10 @@ int32_t scriptlib::duel_shuffle_setcard(lua_State *L) {
 	pduel->write_buffer8(MSG_SHUFFLE_SET_CARD);
 	pduel->write_buffer8(loc);
 	pduel->write_buffer8(ct);
+	for(auto& pcard : pgroup->container)
+		pduel->write_buffer32(pcard->get_info_location());
 	for(int32_t i = 0; i < ct; ++i) {
 		card* pcard = ms[i];
-		pduel->write_buffer32(pcard->get_info_location());
 		if(loc == LOCATION_MZONE)
 			pduel->game_field->player[tp].list_mzone[seq[i]] = pcard;
 		else
@@ -2006,9 +2011,9 @@ int32_t scriptlib::duel_shuffle_setcard(lua_State *L) {
 	pduel->game_field->raise_event(pgroup->container, EVENT_MOVE, pduel->game_field->core.reason_effect, 0, pduel->game_field->core.reason_player, tp, 0);
 	pduel->game_field->process_single_event();
 	pduel->game_field->process_instant_event();
-	for(int32_t i = 0; i < ct; ++i) {
-		if(ms[i]->xyz_materials.size())
-			pduel->write_buffer32(ms[i]->get_info_location());
+	for(auto& pcard : pgroup->container) {
+		if(pcard->xyz_materials.size())
+			pduel->write_buffer32(pcard->get_info_location());
 		else
 			pduel->write_buffer32(0);
 	}
