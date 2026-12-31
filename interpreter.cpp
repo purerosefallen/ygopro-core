@@ -54,6 +54,7 @@ interpreter::interpreter(duel* pd, bool enable_unsafe_libraries, uint32_t create
 	if (!enable_unsafe_libraries) {
 		nil_out("dofile");
 		nil_out("loadfile");
+		nil_out("load");
 	}
 #endif
 	//open all libs
